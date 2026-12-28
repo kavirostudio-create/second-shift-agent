@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Shift — an agent that earns its keep</title>
+<style>body{font-family:system-ui;background:#10131a;color:#eee;max-width:820px;margin:auto;padding:24px}
+.card{background:#1a1f2b;border:1px solid #333;border-radius:14px;padding:18px;margin:14px 0}
+button{background:#b8860b;color:#111;border:0;padding:10px 16px;border-radius:9px;font-weight:700}
+input,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #444;background:#0d1017;color:#eee}
+pre{white-space:pre-wrap}small{color:#aaa}</style></head><body>
+<h1>🌙 Second Shift</h1>
+<p>A personal agent network that hunts paid tasks, bounties and hackathons,
+scores them by expected value, prepares submission packets — and stops at a
+human approval queue. It never submits, posts or spends on its own.</p>
+<div class="card"><h2>Ask Second Shift</h2>
+<div id="log"><pre>shift_lead ready. Try: “What should I work on next?”</pre></div>
+<textarea id="q" rows="2">What should I work on next?</textarea><br><br>
+<button id="send">Send</button>
+<details><summary>⚙ AI model settings (bring your own key, optional)</summary>
+<p><small>Without a key, the deterministic scorer runs locally in your browser.
+With a key, chat goes only to the router you configure. Key stays in this tab.</small></p>
+<input id="key" type="password" placeholder="Otari / OpenAI-compatible API key">
+<input id="model" placeholder="Model (default alibaba/qwen3.8-flash)">
+<input id="url" placeholder="Provider URL (default https://api.otari.ai/api/v1)">
+</details></div>
+<div class="card"><h2>Agent network</h2>
+<p>shift_lead → scout · scorer · preparer<br>
+Manifest: <a href="agent-manifest.json">agent-manifest.json</a> ·
+Network: <a href="second_shift.network.json">second_shift.network.json</a> ·
+Runtime: <a href="runtime.js">runtime.js</a></p>
+<p><small>Open agentic website: public manifest + resolved network definition +
+browser runtime + human approval gate. Peer policy: closed by default;
+third-party contact only with visitor consent.</small></p></div>
+<script type="module">
+import {answer,byokChat} from "./runtime.js";
+const log=document.getElementById("log");
+document.getElementById("send").onclick=async()=>{
+ const q=document.getElementById("q").value;
+ log.innerHTML+=`<pre>🧑 ${q}</pre>`;
+ const key=document.getElementById("key").value.trim();
+ try{const a=key?await byokChat(key,document.getElementById("model").value.trim(),
+   document.getElementById("url").value.trim()||"https://api.otari.ai/api/v1",q):answer(q);
+  log.innerHTML+=`<pre>🤖 ${a}</pre>`;}
+ catch(e){log.innerHTML+=`<pre>🤖 Router unavailable (${e.message}). Local scorer:\n${answer(q)}</pre>`;}};
+</script></body></html>
